@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#08110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soccer Hub">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Soccer Hub</title>
+<style>
+:root{
+  --bg:#08110f; --panel:#0f1d19; --panel2:#13251f; --text:#f3f7f5;
+  --muted:#9fb2aa; --accent:#65e39b; --accent2:#b9ffd1; --line:#254038;
+  --shadow:0 18px 50px rgba(0,0,0,.26);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#07100e,#0b1713 42%,#07100e);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+a{color:inherit}
+.shell{max-width:1240px;margin:auto;padding:26px 22px 50px}
+.hero{display:flex;justify-content:space-between;gap:28px;align-items:flex-end;padding:26px;border:1px solid var(--line);background:radial-gradient(circle at 90% 10%,rgba(101,227,155,.16),transparent 38%),var(--panel);border-radius:24px;box-shadow:var(--shadow)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+h1{font-size:42px;line-height:1.03;margin:8px 0 10px}
+.hero p{margin:0;color:var(--muted);max-width:700px}
+.clock{min-width:220px;text-align:right}
+.clock strong{font-size:22px}
+.clock span{display:block;color:var(--muted);font-size:13px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+button,.btn,select,input{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit}
+button,.btn{cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:#477464}
+button.active{background:var(--accent);color:#052015;border-color:var(--accent);font-weight:700}
+.search{min-width:240px;flex:1}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,.8fr);gap:18px}
+.panel{background:rgba(15,29,25,.92);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.panel-head{padding:18px 18px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-head h2{font-size:18px;margin:0}
+.panel-head span{color:var(--muted);font-size:13px}
+.fixture-list{padding:8px}
+.fixture{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:center;padding:14px 12px;border-top:1px solid rgba(37,64,56,.72)}
+.fixture:first-child{border-top:0}
+.datebox{text-align:center;border:1px solid var(--line);background:#0a1612;border-radius:14px;padding:8px 6px}
+.datebox b{display:block;font-size:14px}
+.datebox span{font-size:12px;color:var(--muted)}
+.teams{font-weight:750;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px;color:var(--muted);font-size:12px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.watch{color:var(--accent2)}
+.actions{display:flex;gap:6px}
+.iconbtn{padding:8px 10px;white-space:nowrap}
+.empty{padding:36px;color:var(--muted);text-align:center}
+.side{display:flex;flex-direction:column;gap:18px}
+.cards{padding:8px 14px 16px}
+.team-card,.provider{padding:12px 2px;border-top:1px solid rgba(37,64,56,.72)}
+.team-card:first-child,.provider:first-child{border-top:0}
+.team-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.team-name{font-weight:700}
+.team-card small,.provider small{display:block;color:var(--muted);margin-top:3px}
+.micro{font-size:11px;padding:6px 8px}
+.provider b{display:block}
+.callout{padding:17px;background:linear-gradient(135deg,rgba(101,227,155,.12),rgba(101,227,155,.03));border:1px solid rgba(101,227,155,.28);border-radius:18px}
+.callout h3{margin:0 0 6px;font-size:16px}
+.callout p{margin:0;color:var(--muted);font-size:13px}
+.footer{margin-top:20px;color:var(--muted);font-size:12px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.show{display:flex}
+.modal-card{width:min(650px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+.modal-top{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.modal h3{margin:0 0 8px;font-size:22px}
+.close{font-size:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.detail{background:#0a1612;border:1px solid var(--line);border-radius:14px;padding:12px}
+.detail small{display:block;color:var(--muted)}
+.summary{margin-top:14px;padding:14px;border:1px dashed #3f6458;border-radius:14px;color:var(--muted)}
+
+.scorebox{min-width:86px;text-align:center;border:1px solid var(--line);background:#0a1612;border-radius:14px;padding:8px 6px}
+.scorebox b{display:block;font-size:22px;letter-spacing:.03em}
+.scorebox span{font-size:11px;color:var(--muted)}
+.result-note{margin-top:7px;color:var(--muted);font-size:12px;max-width:680px}
+.summarybtn{border-color:rgba(101,227,155,.45);color:var(--accent2)}
+.view-toggle{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.view-toggle button{border:0;padding:7px 11px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.clock{display:none}.fixture{grid-template-columns:76px 1fr}.actions{grid-column:2}.hero{align-items:start}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Your soccer dashboard</div>
+      <h1>⚽ Soccer Hub</h1>
+      <p>Messi, Inter Miami, Argentina, Manchester City, Real Madrid, Barcelona, AC Milan and PSG — including every Champions League match — one view, Chicago time.</p>
+    </div>
+    <div class="clock"><strong id="now"></strong><span>America/Chicago</span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="view-toggle">
+      <button data-view="upcoming" class="active">Upcoming</button>
+      <button data-view="results">Recent Results</button>
+    </div>
+    <button data-filter="all" class="active">All favorites</button><button data-filter="everything">Everything</button>
+    <button data-filter="UEFA Champions League">🏆 All Champions League</button>
+    <button data-filter="Inter Miami CF">🐐 Messi / Miami</button>
+    <select id="teamSelect" aria-label="Team filter">
+      <option value="">Choose a team…</option>
+    </select>
+    <input id="search" class="search" placeholder="Search team, opponent, competition, provider…">
+    <button id="exportVisible">Export visible .ics</button>
+    <button id="installApp" style="display:none">Install app</button>
+  </div>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2 id="sectionTitle">Upcoming matches</h2><span id="count"></span></div>
+      <div id="fixtures" class="fixture-list"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="panel-head"><h2>Live calendar subscriptions</h2><span>auto-updating</span></div>
+        <div class="cards" id="teamCards"></div>
+        <div class="cards" style="padding-top:0">
+          <div class="callout">
+            <h3>🏆 Complete Champions League calendar</h3>
+            <p>All 36 remaining league-phase fixtures are included. <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/2027/" target="_blank" rel="noreferrer">Official live fixtures and results</a> · <a href="https://fixtur.es/en/champions-league" target="_blank" rel="noreferrer">Subscribe to full calendar</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Where to watch — U.S.</h2><span>competition guide</span></div>
+        <div class="cards" id="providers"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="footer">Snapshot updated December 24, 2026: full remaining UCL league phase and matchdays 5–6 results; domestic and Argentina coverage is incomplete. use live subscription buttons for schedule changes. Recent Results includes verified completed matches with official reports or match centers, plus a targeted Video Highlights link. TV assignments can change close to match day.</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <div><div class="eyebrow" id="mComp"></div><h3 id="mTitle"></h3></div>
+      <button class="close" id="closeModal">✕</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail"><small>Kickoff</small><b id="mTime"></b></div>
+      <div class="detail"><small>Watch</small><b id="mWatch"></b></div>
+    </div>
+    <div class="summary" id="mSummary"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button id="mCalendar">Add this game (.ics)</button>
+      <a class="btn" id="mSearch" target="_blank" rel="noreferrer">Find live match center / summary</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIXTURES = [{"id": "ucl-2027-01-19-0", "utc": "2027-01-19T17:45:00Z", "home": "Bodø/Glimt", "away": "Atlético de Madrid", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-1", "utc": "2027-01-19T17:45:00Z", "home": "Galatasaray", "away": "Feyenoord", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-2", "utc": "2027-01-19T20:00:00Z", "home": "AEK Athens", "away": "AS Roma", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-3", "utc": "2027-01-19T20:00:00Z", "home": "Aston Villa", "away": "Borussia Dortmund", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-4", "utc": "2027-01-19T20:00:00Z", "home": "Inter Milan", "away": "Liverpool", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-5", "utc": "2027-01-19T20:00:00Z", "home": "Porto", "away": "Slavia Praha", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-6", "utc": "2027-01-19T20:00:00Z", "home": "Lille", "away": "Slovan Bratislava", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-7", "utc": "2027-01-19T20:00:00Z", "home": "Real Madrid", "away": "LASK", "competition": "UEFA Champions League", "fav": ["Real Madrid"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-19-8", "utc": "2027-01-19T20:00:00Z", "home": "Stuttgart", "away": "Club Brugge", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-0", "utc": "2027-01-20T17:45:00Z", "home": "Fenerbahçe", "away": "Villarreal", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-1", "utc": "2027-01-20T17:45:00Z", "home": "Sabah", "away": "Napoli", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-2", "utc": "2027-01-20T20:00:00Z", "home": "Como", "away": "Paris Saint-Germain", "competition": "UEFA Champions League", "fav": ["Paris Saint-Germain"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-3", "utc": "2027-01-20T20:00:00Z", "home": "Manchester United", "away": "Bayern München", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-4", "utc": "2027-01-20T20:00:00Z", "home": "RB Leipzig", "away": "Shakhtar Donetsk", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-5", "utc": "2027-01-20T20:00:00Z", "home": "Lens", "away": "Manchester City", "competition": "UEFA Champions League", "fav": ["Manchester City"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-6", "utc": "2027-01-20T20:00:00Z", "home": "Real Betis", "away": "Arsenal", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-7", "utc": "2027-01-20T20:00:00Z", "home": "Sporting CP", "away": "FC Barcelona", "competition": "UEFA Champions League", "fav": ["FC Barcelona"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-20-8", "utc": "2027-01-20T20:00:00Z", "home": "Viking", "away": "PSV Eindhoven", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-0", "utc": "2027-01-27T20:00:00Z", "home": "Arsenal", "away": "Sabah", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-1", "utc": "2027-01-27T20:00:00Z", "home": "AS Roma", "away": "Lille", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-2", "utc": "2027-01-27T20:00:00Z", "home": "Atlético de Madrid", "away": "Fenerbahçe", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-3", "utc": "2027-01-27T20:00:00Z", "home": "Borussia Dortmund", "away": "AEK Athens", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-4", "utc": "2027-01-27T20:00:00Z", "home": "Club Brugge", "away": "Bodø/Glimt", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-5", "utc": "2027-01-27T20:00:00Z", "home": "Bayern München", "away": "Real Betis", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-6", "utc": "2027-01-27T20:00:00Z", "home": "FC Barcelona", "away": "Como", "competition": "UEFA Champions League", "fav": ["FC Barcelona"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-7", "utc": "2027-01-27T20:00:00Z", "home": "Shakhtar Donetsk", "away": "Real Madrid", "competition": "UEFA Champions League", "fav": ["Real Madrid"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-8", "utc": "2027-01-27T20:00:00Z", "home": "Feyenoord", "away": "RB Leipzig", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-9", "utc": "2027-01-27T20:00:00Z", "home": "LASK", "away": "Porto", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-10", "utc": "2027-01-27T20:00:00Z", "home": "Liverpool", "away": "Lens", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-11", "utc": "2027-01-27T20:00:00Z", "home": "Manchester City", "away": "Sporting CP", "competition": "UEFA Champions League", "fav": ["Manchester City"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-12", "utc": "2027-01-27T20:00:00Z", "home": "Paris Saint-Germain", "away": "Galatasaray", "competition": "UEFA Champions League", "fav": ["Paris Saint-Germain"], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-13", "utc": "2027-01-27T20:00:00Z", "home": "PSV Eindhoven", "away": "Stuttgart", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-14", "utc": "2027-01-27T20:00:00Z", "home": "Slavia Praha", "away": "Aston Villa", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-15", "utc": "2027-01-27T20:00:00Z", "home": "Napoli", "away": "Viking", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-16", "utc": "2027-01-27T20:00:00Z", "home": "Villarreal", "away": "Manchester United", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}, {"id": "ucl-2027-01-27-17", "utc": "2027-01-27T20:00:00Z", "home": "Slovan Bratislava", "away": "Inter Milan", "competition": "UEFA Champions League", "fav": [], "watch": "Paramount+ / Prime Video", "watchDetail": "Paramount+ (including Paramount+ channel on Prime Video; subscription required)", "calendar": "Champions League"}];
+const RESULTS = [{"id": "mia-cruz-20260916", "date": "2026-09-16", "home": "Inter Miami CF", "away": "Cruz Azul", "homeScore": 2, "awayScore": 0, "competition": "Campeones Cup", "fav": ["Inter Miami CF"], "summaryUrl": "https://www.intermiamicf.com/news/match-recap-inter-miami-cf-crowned-2026-michelob-ultra-campeones-cup-champions-with-2-0-victory-over-cruz-azul", "source": "Official recap", "note": "Inter Miami lifted the Campeones Cup; Messi scored his 100th Inter Miami goal and Casemiro added the second."}, {"id": "mia-nsh-20260913", "date": "2026-09-13", "home": "Inter Miami CF", "away": "Nashville SC", "homeScore": 2, "awayScore": 2, "competition": "MLS", "fav": ["Inter Miami CF"], "summaryUrl": "https://www.intermiamicf.com/news/match-recap-inter-miami-cf-draws-against-nashville-sc", "source": "Official recap", "note": "Messi scored to put Miami ahead before Nashville equalized in stoppage time."}, {"id": "chi-mia-20260910", "date": "2026-09-10", "home": "Chicago Fire FC", "away": "Inter Miami CF", "homeScore": 1, "awayScore": 1, "competition": "MLS", "fav": ["Inter Miami CF"], "summaryUrl": "https://www.intermiamicf.com/news/match-recap-inter-miami-cf-draws-against-chicago-fire-fc-casemiro-scores-third-straight-goal", "source": "Official recap", "note": "Casemiro headed in Messi’s corner for Miami’s equalizer at Soldier Field."}, {"id": "mci-sun-20260920", "date": "2026-09-20", "home": "Manchester City", "away": "Sunderland", "homeScore": 5, "awayScore": 3, "competition": "Premier League", "fav": ["Manchester City"], "summaryUrl": "https://www.mancity.com/news/mens/city-v-sunderland-match-report-20-september-63925504", "source": "Official report", "note": "City won an eight-goal game; Antoine Semenyo scored twice and Erling Haaland added the fifth."}, {"id": "mci-nor-20260917", "date": "2026-09-17", "home": "Manchester City", "away": "Norwich City", "homeScore": 5, "awayScore": 0, "competition": "EFL Cup", "fav": ["Manchester City"], "summaryUrl": "https://www.mancity.com/news/mens/manchester-city-v-norwich-carabao-cup-match-report-63925263", "source": "Official report", "note": "City advanced with a five-goal home win."}, {"id": "mun-mci-20260913", "date": "2026-09-13", "home": "Manchester United", "away": "Manchester City", "homeScore": 0, "awayScore": 1, "competition": "Premier League", "fav": ["Manchester City"], "summaryUrl": "https://www.mancity.com/news/mens/manchester-united-premier-league-september-2026-199th-manchester-derby-report-63924900", "source": "Official report", "note": "City won the Manchester derby 1–0, with Haaland scoring the decisive goal."}, {"id": "elche-rma-20260915", "date": "2026-09-15", "home": "Elche", "away": "Real Madrid", "homeScore": 2, "awayScore": 3, "competition": "LaLiga", "fav": ["Real Madrid"], "summaryUrl": "https://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-elche-real-madrid-j6-liga-15-09-2026", "source": "Official report", "note": "Madrid won late after Elche came back from 0–2; Carlos Espí scored the deciding goal."}, {"id": "rma-rayo-20260912", "date": "2026-09-12", "home": "Real Madrid", "away": "Rayo Vallecano", "homeScore": 4, "awayScore": 1, "competition": "LaLiga", "fav": ["Real Madrid"], "summaryUrl": "https://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-real-madrid-rayo-vallecano-12-09-2026", "source": "Official report", "note": "Mbappé scored twice, with Carreras and Bellingham also on the scoresheet."}, {"id": "betis-rma-20260904", "date": "2026-09-04", "home": "Real Betis", "away": "Real Madrid", "homeScore": 1, "awayScore": 0, "competition": "LaLiga", "fav": ["Real Madrid"], "summaryUrl": "https://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-betis-real-madrid-04-09-2026", "source": "Official report", "note": "Madrid were beaten at La Cartuja despite creating chances and hitting the woodwork three times."}, {"id": "sev-bar-20260919", "date": "2026-09-19", "home": "Sevilla", "away": "FC Barcelona", "homeScore": 1, "awayScore": 3, "competition": "LaLiga", "fav": ["FC Barcelona"], "summaryUrl": "https://www.fcbarcelona.com/en/matches/138348/sevilla-fc-barcelona-la-liga-2026-2027", "source": "Official match center", "note": "Barcelona took all three points away at Sevilla."}, {"id": "bar-rac-20260916", "date": "2026-09-16", "home": "FC Barcelona", "away": "Racing Santander", "homeScore": 7, "awayScore": 2, "competition": "LaLiga", "fav": ["FC Barcelona"], "summaryUrl": "https://www.fcbarcelona.com/en/matches/138333/fc-barcelona-racing-de-santander-la-liga-2026-2027", "source": "Official match center", "note": "Barcelona scored seven at home in a high-scoring league win."}, {"id": "lev-bar-20260913", "date": "2026-09-13", "home": "Levante", "away": "FC Barcelona", "homeScore": 2, "awayScore": 4, "competition": "LaLiga", "fav": ["FC Barcelona"], "summaryUrl": "https://www.fcbarcelona.com/en/matches/138324/levante-fc-barcelona-la-liga-2026-2027", "source": "Official match center", "note": "Lamine Yamal scored twice as Barcelona won 4–2 away."}, {"id": "bar-fey-20260909", "date": "2026-09-09", "home": "FC Barcelona", "away": "Feyenoord", "homeScore": 5, "awayScore": 1, "competition": "UEFA Champions League", "fav": ["FC Barcelona"], "summaryUrl": "https://www.fcbarcelona.com/en/matches/141452/fc-barcelona-feyenoord-uefa-champions-league-2026-2027", "source": "Official match center", "note": "Barcelona opened their Champions League campaign with a four-goal margin."}, {"id": "milan-ben-20260916", "date": "2026-09-16", "home": "AC Milan", "away": "Benfica", "homeScore": 0, "awayScore": 2, "competition": "Europa League", "fav": ["AC Milan"], "summaryUrl": "https://www.acmilan.com/en/news/videos/highlights/2026-09-16/ac-milan-vs-benfica-europa-league-2026-27-the-highlights", "source": "Official highlights", "note": "Milan were beaten 2–0 at San Siro in their Europa League opener."}, {"id": "laz-milan-20260912", "date": "2026-09-12", "home": "Lazio", "away": "AC Milan", "homeScore": 2, "awayScore": 2, "competition": "Serie A", "fav": ["AC Milan"], "summaryUrl": "https://www.acmilan.com/en/match-center/2026-27-serie-a-ss-lazio-ac-milan-74inwq2qcihry6rgk4sa5sr9w", "source": "Official match center", "note": "Diego Moreira scored twice in the second half as Milan recovered from 2–0 down."}, {"id": "juv-milan-20260906", "date": "2026-09-06", "home": "Juventus", "away": "AC Milan", "homeScore": 1, "awayScore": 1, "competition": "Serie A", "fav": ["AC Milan"], "summaryUrl": "https://www.acmilan.com/en/match-center/2026-27-serie-a-juventus-fc-ac-milan-7228nxqj1hyueovtnvc75j5zo", "source": "Official match center", "note": "Milan earned a 1–1 draw away to Juventus."}, {"id": "brest-psg-20260913", "date": "2026-09-13", "home": "Brest", "away": "Paris Saint-Germain", "homeScore": 0, "awayScore": 1, "competition": "Ligue 1", "fav": ["Paris Saint-Germain"], "summaryUrl": "https://www.psg.fr/en/matches/mens-football/20262027/brest-vs-paris-2026-09-13", "source": "Official match center", "note": "PSG won 1–0 away at Brest."}, {"id": "psg-slovan-20260909", "date": "2026-09-09", "home": "Paris Saint-Germain", "away": "Slovan Bratislava", "homeScore": 6, "awayScore": 1, "competition": "UEFA Champions League", "fav": ["Paris Saint-Germain"], "summaryUrl": "https://www.psg.fr/en/matches/mens-football/20262027/paris-vs-slovan-2026-09-09", "source": "Official match center", "note": "PSG scored six in their Champions League opener."}, {"id": "psg-monaco-20260904", "date": "2026-09-04", "home": "Paris Saint-Germain", "away": "AS Monaco", "homeScore": 1, "awayScore": 2, "competition": "Ligue 1", "fav": ["Paris Saint-Germain"], "summaryUrl": "https://www.psg.fr/en/matches/mens-football/20262027/paris-vs-monaco-2026-09-04", "source": "Official match center", "note": "Monaco came from behind to win 2–1 at the Parc des Princes."}, {"id": "ucl-r-2026-12-08-0", "date": "2026-12-08", "home": "Viking", "away": "Feyenoord", "homeScore": 3, "awayScore": 2, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-1", "date": "2026-12-08", "home": "Villarreal", "away": "Sabah", "homeScore": 4, "awayScore": 2, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-2", "date": "2026-12-08", "home": "AEK Athens", "away": "Galatasaray", "homeScore": 3, "awayScore": 3, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-3", "date": "2026-12-08", "home": "AS Roma", "away": "Sporting CP", "homeScore": 0, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-4", "date": "2026-12-08", "home": "Aston Villa", "away": "Paris Saint-Germain", "homeScore": 1, "awayScore": 1, "competition": "UEFA Champions League", "fav": ["Paris Saint-Germain"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-5", "date": "2026-12-08", "home": "FC Barcelona", "away": "Manchester City", "homeScore": 2, "awayScore": 1, "competition": "UEFA Champions League", "fav": ["FC Barcelona", "Manchester City"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-6", "date": "2026-12-08", "home": "Bayern München", "away": "Slavia Praha", "homeScore": 3, "awayScore": 5, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-7", "date": "2026-12-08", "home": "Manchester United", "away": "RB Leipzig", "homeScore": 1, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-08-8", "date": "2026-12-08", "home": "Napoli", "away": "Club Brugge", "homeScore": 2, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-0", "date": "2026-12-09", "home": "Real Betis", "away": "Como", "homeScore": 0, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-1", "date": "2026-12-09", "home": "Slovan Bratislava", "away": "Shakhtar Donetsk", "homeScore": 0, "awayScore": 3, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-2", "date": "2026-12-09", "home": "Arsenal", "away": "Real Madrid", "homeScore": 2, "awayScore": 4, "competition": "UEFA Champions League", "fav": ["Real Madrid"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-3", "date": "2026-12-09", "home": "Borussia Dortmund", "away": "Inter Milan", "homeScore": 2, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-4", "date": "2026-12-09", "home": "LASK", "away": "Fenerbahçe", "homeScore": 2, "awayScore": 2, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-5", "date": "2026-12-09", "home": "Liverpool", "away": "Porto", "homeScore": 1, "awayScore": 2, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-6", "date": "2026-12-09", "home": "Lens", "away": "Bodø/Glimt", "homeScore": 4, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-7", "date": "2026-12-09", "home": "PSV Eindhoven", "away": "Atlético de Madrid", "homeScore": 1, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-12-09-8", "date": "2026-12-09", "home": "Stuttgart", "away": "Lille", "homeScore": 0, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-0", "date": "2026-11-24", "home": "Bodø/Glimt", "away": "LASK", "homeScore": 1, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-1", "date": "2026-11-24", "home": "Galatasaray", "away": "Aston Villa", "homeScore": 1, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-2", "date": "2026-11-24", "home": "Arsenal", "away": "Borussia Dortmund", "homeScore": 1, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-3", "date": "2026-11-24", "home": "Como", "away": "AEK Athens", "homeScore": 1, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-4", "date": "2026-11-24", "home": "Feyenoord", "away": "Porto", "homeScore": 0, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-5", "date": "2026-11-24", "home": "Manchester City", "away": "Napoli", "homeScore": 2, "awayScore": 2, "competition": "UEFA Champions League", "fav": ["Manchester City"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-6", "date": "2026-11-24", "home": "RB Leipzig", "away": "Lens", "homeScore": 3, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-7", "date": "2026-11-24", "home": "Real Madrid", "away": "PSV Eindhoven", "homeScore": 5, "awayScore": 1, "competition": "UEFA Champions League", "fav": ["Real Madrid"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-24-8", "date": "2026-11-24", "home": "Slovan Bratislava", "away": "Real Betis", "homeScore": 0, "awayScore": 2, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-0", "date": "2026-11-25", "home": "Sabah", "away": "FC Barcelona", "homeScore": 1, "awayScore": 4, "competition": "UEFA Champions League", "fav": ["FC Barcelona"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-1", "date": "2026-11-25", "home": "Slavia Praha", "away": "Villarreal", "homeScore": 0, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-2", "date": "2026-11-25", "home": "Atlético de Madrid", "away": "Viking", "homeScore": 2, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-3", "date": "2026-11-25", "home": "Club Brugge", "away": "Liverpool", "homeScore": 0, "awayScore": 3, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-4", "date": "2026-11-25", "home": "Inter Milan", "away": "Stuttgart", "homeScore": 2, "awayScore": 0, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-5", "date": "2026-11-25", "home": "Shakhtar Donetsk", "away": "Fenerbahçe", "homeScore": 0, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-6", "date": "2026-11-25", "home": "Lille", "away": "Bayern München", "homeScore": 2, "awayScore": 1, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-7", "date": "2026-11-25", "home": "Paris Saint-Germain", "away": "AS Roma", "homeScore": 2, "awayScore": 2, "competition": "UEFA Champions League", "fav": ["Paris Saint-Germain"], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}, {"id": "ucl-r-2026-11-25-8", "date": "2026-11-25", "home": "Sporting CP", "away": "Manchester United", "homeScore": 2, "awayScore": 2, "competition": "UEFA Champions League", "fav": [], "summaryUrl": "https://www.uefa.com/uefachampionsleague/fixtures-results/2027/", "source": "UEFA", "note": "UEFA final score; open the match in the official results list for the report."}];
+const TEAMS = [{"name": "Inter Miami CF", "short": "MIA", "emoji": "🐐", "feed": "https://www.fixtur.es/en/team/inter-miami-cf", "note": "Messi club fixtures"}, {"name": "Argentina", "short": "ARG", "emoji": "🇦🇷", "feed": "https://fixtur.es/en/team/ar", "note": "Messi national-team fixtures"}, {"name": "Manchester City", "short": "MCI", "emoji": "🔵", "feed": "https://www.fixtur.es/en/team/manchester-city", "note": "Premier League + cups/Europe"}, {"name": "Real Madrid", "short": "RMA", "emoji": "⚪", "feed": "https://www.fixtur.es/en/team/real-madrid", "note": "LaLiga + cups/Europe"}, {"name": "FC Barcelona", "short": "BAR", "emoji": "🔵🔴", "feed": "https://fixtur.es/en/team/fc-barcelona", "note": "LaLiga + cups/Europe"}, {"name": "AC Milan", "short": "ACM", "emoji": "🔴⚫", "feed": "https://fixtur.es/en/team/ac-milan", "note": "Serie A + Europe"}, {"name": "Paris Saint-Germain", "short": "PSG", "emoji": "🔵🔴", "feed": "https://fixtur.es/en/team/paris-saint-germain", "note": "Ligue 1 + cups/Europe"}];
+const PROVIDERS = [["MLS / Inter Miami", "Apple TV", "All MLS matches"], ["Premier League / Man City", "Peacock / NBC / USA", "Exact outlet varies by match"], ["LaLiga / Real Madrid + Barcelona", "ESPN+", "Selected matches may also air on ESPN networks"], ["Serie A / AC Milan", "Paramount+ / Prime Video", "Prime Video requires the Paramount+ Channel add-on"], ["Ligue 1 / PSG", "beIN SPORTS", "Exact beIN channel/stream can vary"], ["Champions League — favorite clubs", "Paramount+", "Your favorite clubs’ UCL matches"], ["Europa League", "Paramount+", "UEFA Europa League"]];
+const TZ = 'America/Chicago';
+let currentFilter = localStorage.getItem('soccerHubFilter') || 'all';
+let currentView = localStorage.getItem('soccerHubView') || 'upcoming';
+let activeFixture = null;
+
+const fmtDate = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+const fmtTime = new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const fmtFull = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+
+function tick(){
+  document.getElementById('now').textContent = new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(new Date());
+}
+tick(); setInterval(tick,30000);
+
+const teamSelect = document.getElementById('teamSelect');
+TEAMS.forEach(t => {
+  const o=document.createElement('option'); o.value=t.name; o.textContent=`${t.emoji} ${t.name}`; teamSelect.appendChild(o);
+});
+
+document.getElementById('teamCards').innerHTML = TEAMS.map(t=>`
+  <div class="team-card">
+    <div class="team-row">
+      <div><div class="team-name">${t.emoji} ${t.name}</div><small>${t.note}</small></div>
+      <a class="btn micro" target="_blank" rel="noreferrer" href="${t.feed}">Subscribe</a>
+    </div>
+  </div>`).join('');
+
+document.getElementById('providers').innerHTML = PROVIDERS.map(p=>`
+  <div class="provider"><b>${p[0]}</b><div class="watch">${p[1]}</div><small>${p[2]}</small></div>`).join('');
+
+function setFilter(v){
+  currentFilter=v || 'all';
+  localStorage.setItem('soccerHubFilter',currentFilter);
+  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));
+  teamSelect.value = TEAMS.some(t=>t.name===currentFilter) ? currentFilter : '';
+  render();
+}
+
+function setView(v){
+  currentView=v || 'upcoming';
+  localStorage.setItem('soccerHubView',currentView);
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));
+  document.getElementById('exportVisible').style.display = currentView==='upcoming' ? '' : 'none';
+  document.getElementById('sectionTitle').textContent = currentView==='upcoming' ? 'Upcoming matches' : 'Recent results';
+  render();
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+teamSelect.addEventListener('change',e=>setFilter(e.target.value || 'all'));
+document.getElementById('search').addEventListener('input',render);
+
+function visibleFixtures(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  return FIXTURES.filter(f=>{
+    const filterOK = currentFilter==='everything' || (currentFilter==='all' && (f.fav||[]).length>0) ||
+      f.competition===currentFilter ||
+      f.home===currentFilter || f.away===currentFilter ||
+      (f.fav||[]).includes(currentFilter);
+    const hay=[f.home,f.away,f.competition,f.watch,f.watchDetail].join(' ').toLowerCase();
+    return filterOK && (!q || hay.includes(q));
+  }).sort((a,b)=>new Date(a.utc)-new Date(b.utc));
+}
+
+function visibleResults(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  return RESULTS.filter(f=>{
+    const filterOK = currentFilter==='everything' || (currentFilter==='all' && (f.fav||[]).length>0) ||
+      f.competition===currentFilter ||
+      f.home===currentFilter || f.away===currentFilter ||
+      (f.fav||[]).includes(currentFilter);
+    const hay=[f.home,f.away,f.competition,f.source,f.note].join(' ').toLowerCase();
+    return filterOK && (!q || hay.includes(q));
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+
+function videoHighlightsUrl(f){
+  const outlet = {
+    'MLS':'MLS',
+    'Campeones Cup':'MLS',
+    'Premier League':'NBC Sports',
+    'LaLiga':'ESPN FC',
+    'Serie A':'CBS Sports Golazo',
+    'UEFA Champions League':'CBS Sports Golazo',
+    'Champions League':'CBS Sports Golazo',
+    'Europa League':'CBS Sports Golazo',
+    'UEFA Europa League':'CBS Sports Golazo',
+    'Ligue 1':'beIN SPORTS USA'
+  }[f.competition] || 'official';
+  const q = `${f.home} vs ${f.away} ${f.date||''} ${f.competition} highlights ${outlet}`;
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+}
+
+function render(){
+  const root=document.getElementById('fixtures');
+  if(currentView==='results'){
+    const list=visibleResults();
+    document.getElementById('count').textContent=`${list.length} results`;
+    if(!list.length){root.innerHTML='<div class="empty">No completed matches match your current filters.</div>';return;}
+    root.innerHTML=list.map(f=>{
+      const d=new Date(f.date+'T12:00:00Z');
+      return `<article class="fixture">
+        <div class="scorebox"><b>${f.homeScore} – ${f.awayScore}</b><span>FINAL</span></div>
+        <div>
+          <div class="teams">${f.home} <span style="color:var(--muted);font-weight:500">vs</span> ${f.away}</div>
+          <div class="meta"><span class="badge">${f.competition}</span><span class="badge">${fmtDate.format(d)}</span></div>
+          <div class="result-note">${f.note||''}</div>
+        </div>
+        <div class="actions">
+          <a class="btn iconbtn summarybtn" href="${f.summaryUrl}" target="_blank" rel="noreferrer">Match report / results ↗</a>
+          <a class="btn iconbtn" href="${videoHighlightsUrl(f)}" target="_blank" rel="noreferrer">▶ Video Highlights ↗</a>
+        </div>
+      </article>`;
+    }).join('');
+    return;
+  }
+  const list=visibleFixtures();
+  document.getElementById('count').textContent=`${list.length} shown`;
+  if(!list.length){root.innerHTML='<div class="empty">No matches match your current filters.</div>';return;}
+  root.innerHTML=list.map(f=>{
+    const d=new Date(f.utc);
+    return `<article class="fixture">
+      <div class="datebox"><b>${fmtDate.format(d)}</b><span>${fmtTime.format(d)} CT</span></div>
+      <div>
+        <div class="teams">${f.home} <span style="color:var(--muted);font-weight:500">vs</span> ${f.away}</div>
+        <div class="meta"><span class="badge">${f.competition}</span><span class="badge watch">📺 ${f.watch}</span></div>
+      </div>
+      <div class="actions">
+        <button class="iconbtn" onclick="openGame('${f.id}')">Details</button>
+        <button class="iconbtn" onclick="downloadOne('${f.id}')">+ Calendar</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function icsEscape(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function toICSDate(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');}
+function eventICS(f){
+  const start=new Date(f.utc), end=new Date(start.getTime()+2*60*60*1000);
+  const desc=`Competition: ${f.competition}\nWatch in U.S.: ${f.watchDetail}\nSoccer Hub`;
+  return [
+    'BEGIN:VEVENT',
+    `UID:${f.id}@soccerhub`,
+    `DTSTAMP:${toICSDate(new Date())}`,
+    `DTSTART:${toICSDate(start)}`,
+    `DTEND:${toICSDate(end)}`,
+    `SUMMARY:${icsEscape('⚽ '+f.home+' vs '+f.away+' — '+f.competition)}`,
+    `DESCRIPTION:${icsEscape(desc)}`,
+    'BEGIN:VALARM','TRIGGER:-PT45M','ACTION:DISPLAY',`DESCRIPTION:${icsEscape('Soccer starts in 45 minutes: '+f.home+' vs '+f.away)}`,'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n');
+}
+function makeICS(list){
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Soccer Hub//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...list.map(eventICS),'END:VCALENDAR'].join('\r\n');
+}
+function saveICS(text,name){
+  const blob=new Blob([text],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+window.downloadOne = function(id){
+  const f=FIXTURES.find(x=>x.id===id); if(f) saveICS(makeICS([f]),`${f.home}_vs_${f.away}.ics`.replace(/\s+/g,'_'));
+}
+document.getElementById('exportVisible').addEventListener('click',()=>saveICS(makeICS(visibleFixtures()),'Soccer_Hub_visible_matches.ics'));
+
+window.openGame=function(id){
+  const f=FIXTURES.find(x=>x.id===id); if(!f)return; activeFixture=f;
+  document.getElementById('mComp').textContent=f.competition;
+  document.getElementById('mTitle').textContent=`${f.home} vs ${f.away}`;
+  document.getElementById('mTime').textContent=fmtFull.format(new Date(f.utc))+' CT';
+  document.getElementById('mWatch').textContent=f.watchDetail;
+  const future=new Date(f.utc)>new Date();
+  document.getElementById('mSummary').textContent = future
+    ? 'Pre-game: this match has not been played yet. Use the match-center button near kickoff for lineups, live score and post-game summary.'
+    : 'Post-game: use the match-center button for the final score, scorers, lineups, statistics and match summary.';
+  const q=encodeURIComponent(`${f.home} vs ${f.away} ${f.competition} match summary`);
+  document.getElementById('mSearch').href=`https://www.google.com/search?q=${q}`;
+  document.getElementById('modal').classList.add('show');
+}
+document.getElementById('mCalendar').addEventListener('click',()=>activeFixture && downloadOne(activeFixture.id));
+document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('modal').classList.remove('show'));
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal') e.currentTarget.classList.remove('show')});
+
+setFilter(currentFilter);
+setView(currentView);
+</script>
+
+<script>
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  installBtn.style.display = 'inline-block';
+});
+installBtn?.addEventListener('click', async () => {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.style.display = 'none';
+  } else if (isIOS) {
+    alert('On iPhone: open this site in Safari, tap Share, then choose “Add to Home Screen”.');
+  }
+});
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) {
+  installBtn.style.display = 'inline-block';
+  installBtn.textContent = 'Add to iPhone';
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./service-worker.js');
+      reg.update();
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            worker.postMessage({type:'SKIP_WAITING'});
+          }
+        });
+      });
+    } catch (e) { console.log('Service worker unavailable', e); }
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
+}
+</script>
+
+</body>
+</html>
